@@ -1,0 +1,32 @@
+services:
+  employee-service-desk:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WORKBENCH_PORT:-8766}:8765"
+    environment:
+      TICKET_TOKEN: ${TICKET_TOKEN:?Run python3 setup_local.py first}
+      TICKET_DB: /data/tickets.sqlite3
+      DIFY_API_BASE: ${DIFY_API_BASE:-http://docker-api-1:5001/v1}
+      DIFY_API_KEY_FILE: /run/secrets/dify_api_key
+      DIFY_APP_URL: ${DIFY_APP_URL:-http://localhost/apps}
+    secrets:
+      - dify_api_key
+    volumes:
+      - service_data:/data
+    networks:
+      - dify
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+secrets:
+  dify_api_key:
+    file: ./.secrets/dify_api_key
+volumes:
+  service_data:
+networks:
+  dify:
+    external: true
+    name: ${DIFY_NETWORK:-docker_default}

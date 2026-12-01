@@ -1,0 +1,23 @@
+# Credentials
+.env
+.env.*
+!.env.example
+.ticket-token
+.dify-api-key
+.secrets/
+*.pem
+*.key
+# Runtime data, session records, identifiers, reports
+*.sqlite*
+*.db
+*.db-*
+data/
+deployment.json
+reports/
+*.log
+# Local artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/

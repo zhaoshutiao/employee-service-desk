@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.secrets
+.ticket-token
+.dify-api-key
+deployment.json
+*.sqlite*
+*.db
+reports
+__pycache__
