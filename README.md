@@ -70,7 +70,7 @@ web/                    工作台前端
 knowledge/              8 份虚构企业资料
 workflows/              脱敏 Dify DSL
 workbench_server.py     工作台 API、会话、Dify 连接与工单处理
- ticket_server.py       内部工单接口与服务入口
+ticket_server.py       内部工单接口与服务入口
 build.py                DSL 生成器
 workflow_helpers.py     项目内独立 DSL 构建工具
 compose.yaml            本地 Docker 部署
