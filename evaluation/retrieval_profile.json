@@ -1,0 +1,14 @@
+{
+  "id": "dify-keyword-v1",
+  "search_method": "keyword_search",
+  "top_k": 5,
+  "reranking": false,
+  "thresholds": {
+    "hit_at_1": 0.75,
+    "hit_at_3": 0.9,
+    "mrr": 0.8,
+    "effective_context_rate": 0.9,
+    "metadata_match_rate": 0.95,
+    "noise_rate_max": 0.8
+  }
+}

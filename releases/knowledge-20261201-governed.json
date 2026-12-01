@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "knowledge_release": "knowledge-2026.12.01-v1",
+  "retrieval_profile": {
+    "id": "dify-keyword-v1",
+    "search_method": "keyword_search",
+    "top_k": 5,
+    "reranking": false,
+    "thresholds": {
+      "hit_at_1": 0.75,
+      "hit_at_3": 0.9,
+      "mrr": 0.8,
+      "effective_context_rate": 0.9,
+      "metadata_match_rate": 0.95,
+      "noise_rate_max": 0.8
+    }
+  },
+  "assets": {
+    "knowledge/manifest.json": "f9290c425fc4c24c192cb361d7cf1a84bcfcc61bbbc241cab7a968139ade3ca3",
+    "evaluation/golden_cases.json": "7e827e40b2c5b5579a3d0c94593e7ec225fa1248196f038839c03605754a2f58",
+    "evaluation/retrieval_profile.json": "83b39b86b1d48b1805ac551a8535c4cdf6b0a803cd353593d50ebe04a822dee5",
+    "evidence_node.py": "1721818314c1d4338092db0c2a1779c32f8d2e3d3b81820cf76e4081b579fb8a",
+    "build.py": "39f89e24ee0b81154566228dab2472314ecffb2e5d383c023fd675aafc0f9e6f",
+    "workflow_helpers.py": "9096fd5c5fe8e0e5849b2267393057df218b75cf43a64a4d441d5441ee87bbbd",
+    "knowledge_governance.py": "a142194b59433615494f1ca919b18ba41d93e9f1234f63c43271ae28d6888113",
+    "evaluation/quality.py": "136a3321ce0b07ab3a3ca4f488702150fc1e876bcf5ee6ab62d5420b1392b0e1",
+    "scripts/quality_release.py": "efcacc89ced1db3d4049eb3fa2d4bbdd2666827843603ed9bc2183b846a15315",
+    "scripts/deploy_quality_draft.py": "eead901b3a064b4dcd6d661ebbba00e309cc219c2e3e41ecaf271962bd1e25f0",
+    "manage.py": "756193fc97cb3d7dad78cd60dc64bf4a3bb06885088c620e8eb2f95e2636d3d8",
+    "connect_dify.py": "1fcc1c12c6a87625041d1ae7bf05df7447f4881551a3ea895c117240acdeb39b",
+    "knowledge/ADM-001-异地与门禁.txt": "92c2b54e19f62ca56b28563ee6940a00a89c51f5264d396065f4812b26c4d399",
+    "knowledge/FIN-001-差旅费用.txt": "59b91f599fde4cf0875fb0759421dab77c5ea818c9a19ad2ee10de66e87b75b1",
+    "knowledge/FIN-002-报销票据.txt": "ee89fd19a2a1d3a577d149664de62e14f0acd4b1ebff8426386836d2d1154037",
+    "knowledge/GEN-001-服务目录与边界.txt": "c4e05286015a65feee046b84997208ad966b87e1a30d1843862a7070017b86ea",
+    "knowledge/HR-001-休假制度.txt": "4ad62747eb2a0894391b57eb006b53461c029fc9f170c37cbd07d8681daa9ee2",
+    "knowledge/HR-002-入职指引.txt": "68d6dbc3962ab6e5a763bc9feadde47979aa5c3a227c0216baaf3ecdcac36418",
+    "knowledge/IT-001-VPN操作手册.txt": "4335459dbd3b1cc9190e91826f907de208c7b3924b8a26f66646559d4e7cd590",
+    "knowledge/IT-002-软件与权限.txt": "79ac151d76cf4a2089c32e7a40fbec7ddbd3b0134f0c190170c87425f80d1d4f"
+  },
+  "snapshot_id": "a80ec83738c06dd603716d10577fe825bdac8e4bc72186326341a3c2d46e1f2f"
+}

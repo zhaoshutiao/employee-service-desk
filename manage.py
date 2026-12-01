@@ -4,7 +4,11 @@ from build import build,DOCS
 ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'deployment.json';SECRET=ROOT/'.ticket-token'
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['knowledge','knowledge-status','diagnostics','models','compare','deploy','run','publish','status']);p.add_argument('--query');p.add_argument('--conversation-id');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['knowledge','knowledge-status','diagnostics','models','compare','deploy','run','publish','status']);p.add_argument('--query');p.add_argument('--conversation-id');p.add_argument('--quality-report');a=p.parse_args()
+    if a.action=='publish':
+        if not a.quality_report:p.error('发布前必须提供 --quality-report；检索门禁未通过不得发布')
+        result=subprocess.run([sys.executable,str(ROOT/'scripts/quality_release.py'),'check','--report',a.quality_report])
+        if result.returncode:raise SystemExit(result.returncode)
     state=json.loads(STATE.read_text()) if STATE.exists() else {}
     if not SECRET.exists():SECRET.write_text(secrets.token_urlsafe(32));SECRET.chmod(0o600)
     token=SECRET.read_text().strip();request={'action':a.action,'state':state}

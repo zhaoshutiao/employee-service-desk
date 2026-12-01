@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "release": "knowledge-2026.12.01-v1",
+  "documents": [
+    {
+      "record_id": "ADM-001",
+      "file": "ADM-001-异地与门禁.txt",
+      "title": "办公地点与门禁",
+      "owner": "行政服务负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "92c2b54e19f62ca56b28563ee6940a00a89c51f5264d396065f4812b26c4d399"
+    },
+    {
+      "record_id": "FIN-001",
+      "file": "FIN-001-差旅费用.txt",
+      "title": "差旅费用规则",
+      "owner": "财务制度负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "59b91f599fde4cf0875fb0759421dab77c5ea818c9a19ad2ee10de66e87b75b1"
+    },
+    {
+      "record_id": "FIN-002",
+      "file": "FIN-002-报销票据.txt",
+      "title": "报销材料与票据",
+      "owner": "财务制度负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "ee89fd19a2a1d3a577d149664de62e14f0acd4b1ebff8426386836d2d1154037"
+    },
+    {
+      "record_id": "GEN-001",
+      "file": "GEN-001-服务目录与边界.txt",
+      "title": "员工服务目录",
+      "owner": "员工服务运营负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "c4e05286015a65feee046b84997208ad966b87e1a30d1843862a7070017b86ea"
+    },
+    {
+      "record_id": "HR-001",
+      "file": "HR-001-休假制度.txt",
+      "title": "休假与考勤制度",
+      "owner": "人事制度负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "4ad62747eb2a0894391b57eb006b53461c029fc9f170c37cbd07d8681daa9ee2"
+    },
+    {
+      "record_id": "HR-002",
+      "file": "HR-002-入职指引.txt",
+      "title": "入职办理指引",
+      "owner": "人事制度负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "68d6dbc3962ab6e5a763bc9feadde47979aa5c3a227c0216baaf3ecdcac36418"
+    },
+    {
+      "record_id": "IT-001",
+      "file": "IT-001-VPN操作手册.txt",
+      "title": "VPN连接与基础排障",
+      "owner": "IT 服务负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "4335459dbd3b1cc9190e91826f907de208c7b3924b8a26f66646559d4e7cd590"
+    },
+    {
+      "record_id": "IT-002",
+      "file": "IT-002-软件与权限.txt",
+      "title": "软件与系统权限申请",
+      "owner": "IT 服务负责人",
+      "version": "1.0",
+      "effective_from": "2026-01-01",
+      "effective_to": null,
+      "status": "published",
+      "audience": [
+        "总部员工",
+        "异地员工",
+        "远程员工"
+      ],
+      "access_scope": "demo_all",
+      "sha256": "79ac151d76cf4a2089c32e7a40fbec7ddbd3b0134f0c190170c87425f80d1d4f"
+    }
+  ]
+}

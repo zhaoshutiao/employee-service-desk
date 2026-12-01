@@ -1,0 +1,44 @@
+{
+  "case_count": 24,
+  "failures": 5,
+  "metrics": {
+    "hit_at_1": 0.75,
+    "hit_at_3": 0.7916666666666666,
+    "mrr": 0.7708333333333334,
+    "effective_context_rate": 0.7916666666666666,
+    "metadata_match_rate": 0.7916666666666666,
+    "noise_rate": 0.525
+  },
+  "thresholds": {
+    "hit_at_1": 0.75,
+    "hit_at_3": 0.9,
+    "mrr": 0.8,
+    "effective_context_rate": 0.9,
+    "metadata_match_rate": 0.95,
+    "noise_rate_max": 0.8
+  },
+  "checks": {
+    "hit_at_1": true,
+    "hit_at_3": false,
+    "mrr": false,
+    "effective_context_rate": false,
+    "metadata_match_rate": false,
+    "noise_rate_max": true
+  },
+  "passed": false,
+  "model_called": false,
+  "scope": "Dify native direct retrieval; query rewriting not evaluated",
+  "limitations": [
+    "Document-grounded development retrieval benchmark, not held-out answer accuracy.",
+    "Metadata comes from a validated local manifest, not Dify native ACL metadata.",
+    "Boundary behaviors require separate answer/workflow tests."
+  ],
+  "snapshot_id": "a80ec83738c06dd603716d10577fe825bdac8e4bc72186326341a3c2d46e1f2f",
+  "failed_case_ids": [
+    "HR-001-Q1",
+    "HR-001-Q2",
+    "HR-002-Q2",
+    "ADM-001-Q3",
+    "GEN-001-Q2"
+  ]
+}

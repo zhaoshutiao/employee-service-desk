@@ -6,7 +6,8 @@ from http.cookies import SimpleCookie
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlparse,parse_qs
-from ticket_server import Handler as LegacyHandler,DB
+from ticket_server import Handler as LegacyHandler,DB,TOKEN
+from knowledge_governance import load_manifest,snapshot
 ROOT=Path(__file__).resolve().parent
 USERS={'E001':{'id':'E001','name':'林晓','role':'employee','department':'产品设计','label':'员工'},'S001':{'id':'S001','name':'陈远','role':'specialist','department':'共享服务中心','label':'服务专员'},'A001':{'id':'A001','name':'周宁','role':'admin','department':'企业运营','label':'管理员'}}
 STATUSES=['待受理','处理中','待员工补充','待员工确认','已解决','已取消']
@@ -21,6 +22,7 @@ CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY,user TEXT,title TEX
 CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,conversation TEXT,role TEXT,content TEXT,created TEXT,metadata TEXT);
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,user TEXT,conversation TEXT,status TEXT,error TEXT,created TEXT,request_id TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS ticket_events(id TEXT PRIMARY KEY,ticket TEXT,actor TEXT,kind TEXT,content TEXT,created TEXT);
+CREATE TABLE IF NOT EXISTS retrieval_traces(id TEXT PRIMARY KEY, session TEXT, query TEXT, snapshot_id TEXT, payload TEXT, created TEXT);
 CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,user TEXT,message TEXT,value TEXT,UNIQUE(user,message));''')
         cols={r[1] for r in c.execute('PRAGMA table_info(tickets)')}
         for name,typ in [('assignee','TEXT'),('updated','TEXT'),('priority','TEXT')]:
@@ -42,6 +44,8 @@ def chat_job(job_id,user,cid,query):
         answer=re.sub(r'<think>.*?</think>','',result.get('answer',''),flags=re.S).strip()
         if not answer or '<think>' in answer:raise ValueError('模型未返回可展示答案')
         with db() as c:
+            trace=c.execute('SELECT id FROM retrieval_traces WHERE session=? AND query=? ORDER BY created DESC LIMIT 1',(result.get('conversation_id'),query)).fetchone()
+            result.setdefault('metadata',{})['retrieval_trace_id']=trace['id'] if trace else None
             c.execute('UPDATE conversations SET dify_id=? WHERE id=?',(result.get('conversation_id'),cid))
             c.execute('INSERT INTO messages VALUES(?,?,?,?,?,?)',(str(uuid.uuid4()),cid,'assistant',answer,now(),json.dumps(result.get('metadata',{}),ensure_ascii=False),))
             c.execute("UPDATE jobs SET status='completed' WHERE id=?",(job_id,))
@@ -61,10 +65,10 @@ class WorkbenchHandler(LegacyHandler):
         with db() as c:row=c.execute('SELECT user FROM sessions WHERE token=?',(hashlib.sha256(token.value.encode()).hexdigest(),)).fetchone()
         if not row or row['user'] not in USERS:raise PermissionError('登录已失效')
         return USERS[row['user']]
-    def body(self):
+    def body(self,max_size=16000):
         if 'application/json' not in self.headers.get('Content-Type',''):raise ValueError('需要JSON请求')
         size=int(self.headers.get('Content-Length','0'))
-        if size>16000:raise ValueError('请求内容过长')
+        if size>max_size:raise ValueError('请求内容过长')
         origin=self.headers.get('Origin')
         if origin and urlparse(origin).netloc!=self.headers.get('Host'):raise PermissionError('不允许跨站请求')
         return json.loads(self.rfile.read(size) or b'{}')
@@ -97,9 +101,21 @@ class WorkbenchHandler(LegacyHandler):
                         return self.json(dict(row))
                     if path=='/api/knowledge':
                         docs=[]
-                        for p in sorted((ROOT/'knowledge').glob('*.txt')):
-                            text=p.read_text();docs.append({'id':p.stem,'name':p.name,'content':text,'category':p.name.split('-')[0]})
+                        for d in load_manifest()['documents']:
+                            p=ROOT/'knowledge'/d['file']
+                            docs.append({'id':p.stem,'name':p.name,'content':p.read_text(),'category':p.name.split('-')[0],'metadata':d})
                         return self.json({'documents':docs})
+                    if path=='/api/quality':
+                        if u['role']!='admin':raise PermissionError('需要管理员身份')
+                        rows=c.execute('SELECT id,query,snapshot_id,payload,created FROM retrieval_traces ORDER BY created DESC LIMIT 30').fetchall()
+                        traces=[]
+                        for row in rows:
+                            item=json.loads(row['payload'])
+                            traces.append({'id':row['id'],'query':row['query'],'created':row['created'],'snapshot_id':row['snapshot_id'],'retrieval_query':item['retrieval_query'],'candidates':item['candidates'],'rejected':item['rejected'],'origin':'offline_evaluation' if item['session']=='offline-golden' else 'workflow'})
+                        current=snapshot();report_file=Path(os.environ.get('QUALITY_REPORT_FILE',str(ROOT/'reports/latest-retrieval.json')));gate=None
+                        if report_file.exists():
+                            report=json.loads(report_file.read_text());gate={'current':report['snapshot']['snapshot_id']==current['snapshot_id'],'passed':report['passed'],'case_count':report['case_count'],'failures':report['failures'],'metrics':report['metrics'],'failed_cases':[x['case_id'] for x in report['cases'] if not x['effective_context']]}
+                        return self.json({'snapshot':current,'gate_report':gate,'documents':load_manifest()['documents'],'traces':traces,'notice':'检索追踪是运行记录，不是模型正确率；离线门禁报告由CLI产生。'})
                     if path=='/api/admin':
                         if u['role']!='admin':raise PermissionError('需要管理员身份')
                         counts={table:c.execute('SELECT count(*) FROM '+table).fetchone()[0] for table in ['conversations','messages','tickets','feedback']}
@@ -116,6 +132,18 @@ class WorkbenchHandler(LegacyHandler):
         if urlparse(self.path).path=='/v1/tickets':return super().do_POST()
         path=urlparse(self.path).path
         try:
+            if path=='/v1/retrieval-traces':
+                if not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN):return self.json({'error':'Unauthorized'},401)
+                data=self.body(max_size=128000)
+                uuid.UUID(data['trace_id'])
+                if not re.fullmatch(r'[a-f0-9]{64}',str(data.get('snapshot_id',''))):raise ValueError('Invalid snapshot')
+                if len(data.get('candidates',[]))>20 or len(data.get('rejected',[]))>20:raise ValueError('Too many candidates')
+                allowed=['schema_version','trace_id','session','query','retrieval_query','snapshot_id','knowledge_release','profile','candidates','rejected']
+                data={k:data[k] for k in allowed};data['query']=str(data['query'])[:2000];data['retrieval_query']=str(data['retrieval_query'])[:2000]
+                current=snapshot()
+                if data['snapshot_id']!=current['snapshot_id']:raise ValueError('Snapshot mismatch; deploy matching workflow and source')
+                with db() as c:c.execute('INSERT OR IGNORE INTO retrieval_traces VALUES(?,?,?,?,?,?)',(data['trace_id'],data['session'],data['query'],data['snapshot_id'],json.dumps(data,ensure_ascii=False),now()))
+                return self.json({'ok':True,'trace_saved':True,'trace_id':data['trace_id']})
             body=self.body()
             if path=='/api/login':
                 uid=body.get('user_id')

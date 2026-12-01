@@ -3,3 +3,7 @@
 .btn{white-space:nowrap;flex-shrink:0}.form-panel{max-width:800px}.top-space{margin-top:16px}.doc-space{margin-top:20px}@media(min-width:701px) and (max-width:1100px){.hero{display:block}.hero .btn{margin-top:10px}}
 
 .brand strong.product-name{font-size:16px;letter-spacing:0;line-height:1.5}@media(max-width:1000px){.brand strong.product-name{font-size:14px}}
+
+.trace-card{margin-bottom:16px}.trace-card details{border-top:1px solid var(--line);padding:12px 0}.trace-card summary{cursor:pointer;font-size:14px;line-height:1.8}.trace-card small{color:var(--muted);overflow-wrap:anywhere}
+
+.notice,.detailcontent,.docbody{overflow-wrap:anywhere}.brandmark{flex-shrink:0}
