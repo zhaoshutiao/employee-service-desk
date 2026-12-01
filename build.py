@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 import os
 import workflow_helpers as b
-NAME='企业内部员工服务台｜MVP'
+NAME='企业智能服务助手'
 DOCS=[
 ('IT-001-VPN操作手册.txt','IT-001｜VPN连接与基础排障｜IT｜v1.0｜2026-01-01生效。适用：总部、异地及远程员工。VPN地址为 vpn.example.invalid（模拟地址，不可连接）。先确认本地互联网正常、公司VPN客户端已安装，再使用公司账号和多因素认证登录。连接超时时先检查普通网页能否打开；能打开则退出并重启VPN客户端后重试；仍失败请记录报错文字、发生时间、操作系统及已尝试步骤，转IT人工。不要关闭防火墙、下载非官方软件或共享密码与验证码。账号被锁定直接联系IT，不反复尝试。'),
 ('IT-002-软件与权限.txt','IT-002｜软件与系统权限申请｜IT｜v1.0｜2026-01-01生效。申请软件需填写名称、用途、预计使用周期及所属项目，主管确认后由IT审核许可；涉及费用由财务流程处理。系统权限申请填写系统名、业务用途、需要的角色和期限，由系统负责人及直属主管审批。助手仅提供指引，不开通权限。模拟办理入口：服务目录→IT→软件或权限申请。本演示无真实审批系统。'),
@@ -15,7 +15,7 @@ DOCS=[
 ('GEN-001-服务目录与边界.txt','GEN-001｜员工服务目录｜综合｜v1.0｜2026-01-01生效。示例科技是300人、两地和远程办公的模拟B2B软件企业。IT负责VPN、账号、设备、软件及权限咨询；HR负责人事制度、入职及休假；财务负责出差和报销规则；行政负责门禁、工位及访客。当前助手提供有依据的咨询、基础排障和模拟工单创建查询。回复“转人工：具体问题”预览草稿，再回复“确认提交”创建工单；回复“取消提交”取消草稿；回复“查询工单”查看本人最近工单。所有工单固定属于模拟员工E001；不能查询真实个人数据或替代正式审批。')]
 
 def build(dataset,token):
-    d=b.build(False);d['app'].update(name=NAME,mode='advanced-chat',description='模拟企业员工E001：四领域原生RAG、多轮指引及VPN排障、预览确认后创建和查询真实持久化模拟工单。非生产权限系统。',icon='🏢')
+    d=b.build(False);d['app'].update(name=NAME,mode='advanced-chat',description='Enterprise Service Copilot｜模拟企业员工E001：四领域原生RAG、多轮指引及VPN排障、预览确认后创建和查询真实持久化模拟工单。非生产权限系统。',icon='🏢')
     router='''import json,re\ndef main(query: str, session: str) -> dict:\n    q=query.strip(); action=""; summary=""; tid=""\n    if q in ["确认提交","确认提交工单"]: action="confirm"\n    elif q in ["取消提交","取消提交工单"]: action="cancel"\n    elif q.startswith(("查询工单","我的工单")):\n        action="query"; m=re.search(r"ES-[A-Za-z0-9]+",q,re.I); tid=m.group(0).upper() if m else ""\n    elif q.startswith(("转人工", "提交工单")):\n        action="draft"; summary=re.sub(r"^(转人工|提交工单)[：:\\s]*","",q)\n    return {"is_ticket":int(bool(action)),"payload":json.dumps({"action":action,"summary":summary,"session":session,"ticket_id":tid},ensure_ascii=False)}\n'''
     nodes=[b.node('start','start','员工提问',0,240,variables=[]),b.code('route','明确工单指令与确认门槛',300,240,router,[b.var('query','sys','query'),b.var('session','sys','conversation_id')],{'is_ticket':'number','payload':'string'}),b.node('gate','if-else','工单或知识咨询',600,240,cases=[{'id':'true','case_id':'true','logical_operator':'and','conditions':[{'id':'ticket','comparison_operator':'=','varType':'number','value':'1','variable_selector':['route','is_ticket']}]}])]
     http=b.node('tickets','http-request','持久化模拟工单服务',920,20,method='POST',url=os.environ.get('TICKET_SERVICE_URL','http://employee-service-desk:8765/v1/tickets'),authorization={'type':'no-auth'},headers='Content-Type:application/json\nAuthorization:Bearer {{#env.TICKET_TOKEN#}}',params='',body={'type':'raw-text','data':[{'id':'body','type':'text','value':'{{#route.payload#}}'}]},timeout={'connect':5,'read':10,'write':5},retry_config={'retry_enabled':True,'max_retries':1,'retry_interval':1000})

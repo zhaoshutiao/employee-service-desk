@@ -70,7 +70,7 @@ with flask_app.app_context(),flask_app.test_request_context('/'):
         diff(draft.features_dict,req['document']['workflow']['features'],'features')
         emit({'actual_hash':draft.unique_hash,'changes':changes})
     elif action=='deploy':
-        doc=req['document'];assert doc['app']['name']=='企业内部员工服务台｜MVP'
+        doc=req['document'];assert doc['app']['name']=='企业智能服务助手'
         schemas={'start':('graphon.nodes.start.entities','StartNodeData'),'code':('graphon.nodes.code.entities','CodeNodeData'),'if-else':('graphon.nodes.if_else.entities','IfElseNodeData'),'llm':('graphon.nodes.llm.entities','LLMNodeData'),'answer':('graphon.nodes.answer.entities','AnswerNodeData'),'http-request':('graphon.nodes.http_request.entities','HttpRequestNodeData'),'knowledge-retrieval':('core.workflow.nodes.knowledge_retrieval.entities','KnowledgeRetrievalNodeData')}
         for n in doc['workflow']['graph']['nodes']:
             m,c=schemas[n['data']['type']];getattr(importlib.import_module(m),c).model_validate(n['data'])
@@ -90,7 +90,7 @@ with flask_app.app_context(),flask_app.test_request_context('/'):
         draft=service.get_draft_workflow(app_model=app)
         state.update(app_id=app.id,draft_hash=draft.unique_hash,url='http://localhost/app/'+app.id+'/workflow');emit({'state':state,'nodes':len(draft.graph_dict['nodes'])})
     elif action in ('run','publish','status'):
-        app=db.session.get(App,state['app_id']);assert app.tenant_id==tenant and app.name=='企业内部员工服务台｜MVP'
+        app=db.session.get(App,state['app_id']);assert app.tenant_id==tenant and app.name=='企业智能服务助手'
         draft=service.get_draft_workflow(app_model=app)
         if action=='run':
             from services.app_generate_service import AppGenerateService

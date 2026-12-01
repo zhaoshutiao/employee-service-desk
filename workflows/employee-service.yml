@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "企业内部员工服务台｜MVP",
-    "description": "模拟企业员工E001：四领域原生RAG、多轮指引及VPN排障、预览确认后创建和查询真实持久化模拟工单。非生产权限系统。",
+    "name": "企业智能服务助手",
+    "description": "Enterprise Service Copilot：基于 Dify RAG 的知识问答与工单协同系统。模拟企业演示。",
     "icon": "🏢",
     "icon_background": "#E4F1EB",
     "mode": "advanced-chat",

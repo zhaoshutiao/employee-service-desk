@@ -15,7 +15,7 @@ from services.workflow_service import WorkflowService
 req=json.load(sys.stdin)
 _,flask=create_app()
 with flask.app_context():
-    app=db.session.get(App,req['app_id']);assert app and app.name=='企业内部员工服务台｜MVP'
+    app=db.session.get(App,req['app_id']);assert app and app.name=='企业智能服务助手'
     join=db.session.scalars(select(TenantAccountJoin).where(TenantAccountJoin.tenant_id==app.tenant_id,TenantAccountJoin.role=='owner')).one()
     owner=db.session.get(Account,join.account_id);owner.set_tenant_id(app.tenant_id)
     draft=WorkflowService().get_draft_workflow(app_model=app)

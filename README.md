@@ -1,4 +1,6 @@
-# 企知 · 企业内部知识与服务 AI 助手
+# 企业智能服务助手
+
+**Enterprise Service Copilot · 基于 Dify RAG 的知识问答与工单协同系统**
 
 面向中型企业的员工服务台原型。使用 **Dify RAG + Python 业务后端 + SQLite + 原生 Web 前端**，将内部知识问答、基础故障排查和人工工单连接起来。
 
